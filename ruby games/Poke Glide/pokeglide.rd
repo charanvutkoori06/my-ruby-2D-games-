@@ -8,20 +8,26 @@ FONT_PATH = 'floppy brid/fonts/pixel/PixelOperatorHBSC.ttf'
 
 # parallax layers
 # far background
-bg1 = Image.new('floppy brid/background.png', x: 0, y: 0, z: 0)
-bg2 = Image.new('floppy brid/background.png', x: bg1.width, y: 0, z: 0)
+bg1 = Image.new('floppy brid/assets/background.png', x: 0, y: 0, z: 0)
+bg2 = Image.new('floppy brid/assets/background.png', x: bg1.width, y: 0, z: 0)
 
 # mid ground layer
-mid_bg1 = Image.new('floppy brid/layer-1.png', x: 0, y: 360, z: 1)
-mid_bg2 = Image.new('floppy brid/layer-1.png', x: mid_bg1.width, y: 360, z: 1)
+mid_bg1 = Image.new('floppy brid/assets/layer-1.png', x: 0, y: 360, z: 1)
+mid_bg2 = Image.new('floppy brid/assets/layer-1.png', x: mid_bg1.width, y: 360, z: 1)
 
 # ground layer
 GROUND_Y = 660
 GROUND_H = 780 - GROUND_Y
-ground1 = Image.new('floppy brid/layer-2.png', x: 0, y: GROUND_Y, width: 1080, height: GROUND_H, z: 2)
-ground2 = Image.new('floppy brid/layer-2.png', x: 1080, y: GROUND_Y, width: 1080, height: GROUND_H, z: 2)
+ground1 = Image.new('floppy brid/assets/layer-2.png', x: 0, y: GROUND_Y, width: 1080, height: GROUND_H, z: 2)
+ground2 = Image.new('floppy brid/assets/layer-2.png', x: 1080, y: GROUND_Y, width: 1080, height: GROUND_H, z: 2)
 
 state = :menu
+# A looping  Audio background track
+music = Audio.new('floppy brid/assets/bg_music.mp3', loop: true)
+music.play
+
+#load the hop sound effect (using .wav)
+hop_sound = Audio.new('floppy brid/assets/hop_sound-effect.wav')
 
 # Start screen UI (1080x780 centered)
 title_text = Text.new(
@@ -61,7 +67,7 @@ btn_label = Text.new(
 )
 
 # Gameplay objects
-pokemon = Image.new('floppy brid/hero2.png', x: 250, y: 300, z: 5, width: 160, height: 160)
+pokemon = Image.new('floppy brid/assets/hero2.png', x: 250, y: 300, z: 5, width: 160, height: 160)
 pokemon.remove
 
 total_score = 0
@@ -87,7 +93,7 @@ def spawn_pair(x, pillars)
   bottom_y = gap_y + gap_size
 
   top = Image.new(
-    'floppy brid/pillar01.png',
+    'floppy brid/assets/pillar01.png',
     x: x,
     y: top_y,
     z: 3,
@@ -96,7 +102,7 @@ def spawn_pair(x, pillars)
   )
 
   bottom = Image.new(
-    'floppy brid/pillar02.png',
+    'floppy brid/assets/pillar02.png',
     x: x,
     y: bottom_y,
     z: 3,
@@ -210,11 +216,15 @@ update do
     bottom.x -= pillar_speed
 
     # Player hitbox
-    pokemon_left   = pokemon.x + 30
-    pokemon_right  = pokemon_left + (pokemon.width - 25)
+     pad_left = 42
+    pad_right = 42
+    pad_top = 48
+    pad_bottom = 84
 
-    pokemon_top    = pokemon.y + 30
-    pokemon_bottom = pokemon_top + (pokemon.height - 25)
+  pokemon_left   = pokemon.x + pad_left
+  pokemon_right  = pokemon_left + pokemon.width - pad_right
+  pokemon_top    = pokemon.y + pad_top
+  pokemon_bottom = pokemon_top + pokemon.height - pad_bottom
 
     # Top pillar hitbox
     top_left   = top.x + 250
@@ -323,6 +333,7 @@ on :key_down do |event|
     reset_and_start.call if %w[return space].include?(event.key)
   elsif state == :playing && event.key == 'space'
     velocity = -8
+    hop_sound.play
   end
 end
 
